@@ -6,6 +6,8 @@ Built for the [Presage SmartSpectra SDK Challenge: Round Two](https://dev.to/cha
 
 ![BreathCraft live native SmartSpectra session at 26 fps](assets/breathcraft-live-demo.jpg)
 
+**Live Demo Video (MP4):** [Watch / Download BreathCraft Live Demo (`v1.0.0`)](https://github.com/RobinaMirbahar/breathcraft-presage/releases/download/v1.0.0/final.mp4) ([Release Page](https://github.com/RobinaMirbahar/breathcraft-presage/releases/tag/v1.0.0))
+
 ## What It Does
 
 Steady breathing calms a stormy twilight cove, clears drifting clouds, reveals aurora light and fireflies, and launches glowing paper lanterns into the sky. When breathing trends brisk, a calm 4-4-6 visual breathing orb glides in to guide you back at your own pace.

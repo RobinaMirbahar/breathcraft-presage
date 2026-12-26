@@ -17,6 +17,8 @@ Sitting in front of a standard webcam with no wearables, your live **breathing r
 
 ## Demo
 
+**Watch the Live Demo Video (MP4):** [BreathCraft Live Native SmartSpectra Demo (`v1.0.0`)](https://github.com/RobinaMirbahar/breathcraft-presage/releases/download/v1.0.0/final.mp4) ([GitHub Release](https://github.com/RobinaMirbahar/breathcraft-presage/releases/tag/v1.0.0))
+
 ![BreathCraft live native SmartSpectra session at 26 fps](assets/breathcraft-live-demo.jpg)
 
 Verified live on Windows x64 with `@smartspectra/node-sdk@3.5.0`:
