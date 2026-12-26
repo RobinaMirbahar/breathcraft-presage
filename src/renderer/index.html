@@ -1,0 +1,159 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; worker-src 'self' blob:; style-src 'self' 'unsafe-inline'; media-src 'self' blob: mediastream: file:; img-src 'self' data: blob:;" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>BreathCraft - Cozy Bio-Responsive Ocean Cove</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <canvas id="coveCanvas" aria-label="BreathCraft bio-responsive Lantern Cove interactive world"></canvas>
+  <div id="fillLightOverlay" class="fill-light-overlay hidden" aria-hidden="true"></div>
+
+  <div id="modeBanner" class="mode-banner hidden" role="status" aria-live="polite"></div>
+
+  <!-- Main HUD -->
+  <div id="hud" class="hud hidden">
+    <div class="hud-top">
+      <div class="brand-card">
+        <div class="brand-title">
+          <span class="brand-dot" aria-hidden="true"></span>
+          <span>BreathCraft</span>
+        </div>
+        <div id="sdkStatusText" class="brand-sub">Waiting for consent</div>
+      </div>
+
+      <div class="signal-strip" aria-label="Live physiological cues">
+        <div class="stat-card">
+          <div class="stat-label">Breathing</div>
+          <div id="breathVal" class="stat-val teal">--</div>
+          <div id="breathSub" class="stat-sub">RPM</div>
+        </div>
+        <div class="stat-card">
+          <div id="pulseLabel" class="stat-label">Pulse</div>
+          <div id="pulseVal" class="stat-val">--</div>
+          <div id="pulseSub" class="stat-sub">BPM</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-label">Alignment</div>
+          <div id="exprVal" class="stat-val" style="font-size:16px;">neutral</div>
+          <div id="blinkSub" class="stat-sub">Ripples: 0</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-label">Lanterns Lit</div>
+          <div id="lanternVal" class="stat-val amber">0</div>
+          <div class="lantern-bar" title="Progress to next glowing lantern">
+            <div id="lanternFill" class="lantern-fill"></div>
+          </div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-label">Calmness</div>
+          <div id="calmVal" class="stat-val teal">45%</div>
+          <div id="streakSub" class="stat-sub">Streak: 0s</div>
+        </div>
+      </div>
+    </div>
+
+    <div id="hintPill" class="hint-pill hidden" role="status" aria-live="polite"></div>
+
+    <div class="hud-bottom">
+      <div class="controls" role="toolbar" aria-label="Experience and accessibility controls">
+        <button id="btnGuide" type="button" title="Toggle 4-4-6 visual breathing orb">Guided Orb</button>
+        <button id="btnFrontGuide" type="button" class="active" title="Center camera framing guide in front or dock to corner">Front Guide</button>
+        <button id="btnFillLight" type="button" title="Brighten screen border to light your face for 30 FPS webcam tracking">Fill Light</button>
+        <button id="btnSelfView" type="button" class="active" title="Show or hide optional camera self-view">Hide Self-View</button>
+        <button id="btnReducedMotion" type="button" title="Switch to calm reduced-motion mode">Reduced Motion</button>
+        <button id="btnHighContrast" type="button" title="Enable high-contrast HUD and orb">High Contrast</button>
+        <button id="btnSound" type="button" title="Toggle gentle Web Audio ocean surf and chimes">Sound: Off</button>
+        <button id="btnRetryCamera" type="button" class="retry hidden" title="Start a fresh live SmartSpectra camera session">Retry Camera</button>
+        <button id="btnResetSession" type="button" class="danger" title="Stop camera and wipe all in-memory session state">Pause &amp; Wipe</button>
+      </div>
+
+      <div id="selfViewWrap" class="self-view-wrap front-guide hidden">
+        <div class="self-view-header">
+          <span class="self-view-title">Camera Framing Guide</span>
+          <div class="self-view-actions">
+            <span id="fpsBadge" class="fps-badge">-- fps</span>
+            <button id="btnFillLightMini" type="button" class="mini-btn">Fill Light</button>
+            <button id="btnDockSelfView" type="button" class="mini-btn">Dock to Corner</button>
+          </div>
+        </div>
+        <div class="camera-stage">
+          <video id="cameraVideo" autoplay playsinline muted></video>
+          <canvas id="cameraCanvas" class="camera-canvas hidden" width="320" height="240"></canvas>
+          <svg id="framingSvg" class="framing-svg" viewBox="0 0 320 240" preserveAspectRatio="xMidYMid meet" aria-hidden="true">
+            <path class="guide-bracket" d="M 16 36 L 16 16 L 36 16 M 284 16 L 304 16 L 304 36 M 16 204 L 16 224 L 36 224 M 284 224 L 304 224 L 304 204" />
+            <ellipse class="guide-stroke" cx="160" cy="86" rx="48" ry="62" />
+            <text class="guide-label" x="160" y="34" text-anchor="middle">FACE</text>
+            <path class="guide-stroke" d="M 68 236 C 72 184 106 164 160 164 C 214 164 248 184 252 236" />
+            <text class="guide-label" x="160" y="182" text-anchor="middle">UPPER CHEST</text>
+          </svg>
+          <div id="framingBadge" class="framing-badge">Fit your face in the oval and show upper chest</div>
+        </div>
+        <div id="selfViewCap" class="self-view-cap">Local On-Device Preview · Sit upright in soft front light</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Explicit Pre-Camera Consent Modal -->
+  <div id="consentModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="consentTitle">
+    <div class="modal-card">
+      <h1 id="consentTitle" class="modal-title">Welcome to BreathCraft</h1>
+      <p class="modal-lead">
+        A cozy bio-responsive ocean cove powered by the Presage SmartSpectra SDK. Steady breathing calms the waves, clears the clouds, and launches glowing paper lanterns. Subtle blinks and smiles send gentle ripples across the water.
+      </p>
+
+      <div class="consent-box">
+        <strong>Camera Consent &amp; Data Handling (100% Local Session):</strong>
+        <ul>
+          <li><strong>No video or frame storage:</strong> Camera frames are processed locally on-device through the SmartSpectra SDK runtime and discarded immediately.</li>
+          <li><strong>No account or database:</strong> Pulse, breathing, HRV, and expression cues live strictly in volatile RAM and are wiped the instant you click <em>Pause &amp; Wipe</em> or close the window.</li>
+          <li><strong>API key authentication:</strong> Live mode validates your key with Presage's authenticated service. No raw video or measured vitals are sent in telemetry.</li>
+          <li>Read Presage's official <a href="https://smartspectra.presagetech.com/docs/telemetry-and-privacy" target="_blank" rel="noopener noreferrer">Telemetry &amp; Privacy documentation</a>.</li>
+        </ul>
+      </div>
+
+      <div class="disclaimer-box">
+        <strong>Non-Medical Notice:</strong> BreathCraft is a creative interactive experience and everyday wellbeing companion only. It does not provide medical diagnosis, treatment, clinical monitoring, or health decisions.
+      </div>
+
+      <div class="field-group">
+        <label class="field-label" for="apiKeyInput">Presage SmartSpectra API Key (in-memory only, optional for Sandbox)</label>
+        <input id="apiKeyInput" class="field-input" type="password" autocomplete="off" placeholder="Paste your key (or load from .env)" />
+        <div id="envKeyStatus" class="field-hint">
+          Need a free key? Register at <a href="https://physiology.presagetech.com/auth/register" target="_blank" rel="noopener noreferrer" style="color:#38bdf8;">physiology.presagetech.com</a> (code <code>PRESAGEDEV26</code> for 2 free months).
+        </div>
+      </div>
+
+      <label class="check-row">
+        <input id="chkCameraConsent" type="checkbox" />
+        <span>I explicitly consent to local webcam access so SmartSpectra can estimate live breathing rate, pulse, and facial cues during this session.</span>
+      </label>
+
+      <label class="check-row">
+        <input id="chkTelemetry" type="checkbox" />
+        <span>Optional: Enable SmartSpectra SDK diagnostic telemetry (default <strong>off</strong>; sends aggregate session summaries and device readiness only, never video frames or vitals).</span>
+      </label>
+
+      <label class="check-row">
+        <input id="chkIncludePulse" type="checkbox" />
+        <span>Optional: Enable Pulse Rate metric (requires Vulkan GPU on Windows; leave unchecked for CPU-safe 30 FPS Breathing + Chest Wave mode).</span>
+      </label>
+
+      <div class="modal-actions">
+        <button id="btnStartLive" type="button" class="btn-primary" disabled>Start Live SmartSpectra Camera</button>
+        <button id="btnStartVideo" type="button" class="btn-secondary" disabled>Analyze 30 FPS Video (.mp4)</button>
+        <button id="btnStartSandbox" type="button" class="btn-secondary">Try Sandbox Preview (No Camera)</button>
+      </div>
+
+      <div id="modalError" class="error-banner hidden" role="alert"></div>
+    </div>
+  </div>
+
+  <script src="signalEngine.js"></script>
+  <script src="audio.js"></script>
+  <script src="world.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>

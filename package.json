@@ -1,0 +1,25 @@
+{
+  "name": "breathcraft-presage",
+  "version": "1.0.0",
+  "description": "Cozy bio-responsive interactive ocean cove powered by the Presage SmartSpectra SDK",
+  "main": "src/main.js",
+  "scripts": {
+    "start": "electron .",
+    "test": "node --test tests/*.test.js"
+  },
+  "keywords": [
+    "presage",
+    "smartspectra",
+    "electron",
+    "wellbeing",
+    "interactive",
+    "accessibility"
+  ],
+  "license": "MIT",
+  "dependencies": {
+    "@smartspectra/node-sdk": "^3.5.0"
+  },
+  "devDependencies": {
+    "electron": "^35.0.0"
+  }
+}
