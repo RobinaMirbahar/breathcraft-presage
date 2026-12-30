@@ -107,3 +107,7 @@ All 8 unit tests pass (`tests/signalEngine.test.js`).
 ## License
 
 MIT
+
+---
+
+⭐ Star this repo if you found it useful! 🐛 Found a bug? [Report it here](https://github.com/RobinaMirbahar/breathcraft-presage/issues) · 🍌 Check out the new Nano Banana project: [embroidery-samurai-nano-banana-veo](https://github.com/RobinaMirbahar/embroidery-samurai-nano-banana-veo)
